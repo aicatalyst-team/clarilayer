@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: clarilayer-dry-run-init
+  namespace: poc-clarilayer
+  labels:
+    app: clarilayer
+    autopoc.io/project: clarilayer
+    autopoc.io/scenario: dry-run-init
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      containers:
+        - name: clarilayer
+          image: registry.access.redhat.com/ubi9/nodejs-22
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -e
+              git clone --depth 1 https://github.com/aicatalyst-team/clarilayer.git /tmp/clarilayer
+              cd /tmp/clarilayer
+              npm ci --ignore-scripts 2>/dev/null
+              npm run build 2>/dev/null
+              echo "=== DRY RUN OUTPUT ==="
+              node dist/index.js init --dry-run --yes --skip-verify --key cl_test_key_1234
+              echo "=== TEST PASSED ==="
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      restartPolicy: Never

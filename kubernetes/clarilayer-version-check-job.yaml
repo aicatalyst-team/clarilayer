@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: clarilayer-version-check
+  namespace: poc-clarilayer
+  labels:
+    app: clarilayer
+    autopoc.io/project: clarilayer
+    autopoc.io/scenario: version-check
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      containers:
+        - name: clarilayer
+          image: registry.access.redhat.com/ubi9/nodejs-22
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -e
+              git clone --depth 1 https://github.com/aicatalyst-team/clarilayer.git /tmp/clarilayer
+              cd /tmp/clarilayer
+              npm ci --ignore-scripts 2>/dev/null
+              npm run build 2>/dev/null
+              echo "=== VERSION OUTPUT ==="
+              node dist/index.js --version
+              echo "=== TEST PASSED ==="
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      restartPolicy: Never
