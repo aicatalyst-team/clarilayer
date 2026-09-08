@@ -1,4 +1,10 @@
-[![MseeP.ai Security Assessment Badge](https://mseep.net/pr/clarilayer-clarilayer-badge.png)](https://mseep.ai/app/clarilayer-clarilayer)
+> [!WARNING]
+> **This repository is archived.**
+>
+> Archived on 2026-09-08 by the AI Catalyst Platform Team.
+> It is read-only and no longer maintained.
+
+---[![MseeP.ai Security Assessment Badge](https://mseep.net/pr/clarilayer-clarilayer-badge.png)](https://mseep.ai/app/clarilayer-clarilayer)
 
 <p align="center">
   <img src="./assets/logomark.svg" alt="ClariLayer" width="84" />
